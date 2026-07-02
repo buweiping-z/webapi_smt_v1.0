@@ -58,6 +58,99 @@ namespace webapi.Migrations
                     b.ToTable("devices", (string)null);
                 });
 
+            modelBuilder.Entity("webapi.Models.ImageAnalysisResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AnalysisNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)")
+                        .HasColumnName("analysis_note");
+
+                    b.Property<DateTime>("AnalyzedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("analyzed_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<decimal>("Confidence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(65,30)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("confidence");
+
+                    b.Property<string>("DetectionsJson")
+                        .IsRequired()
+                        .HasMaxLength(65535)
+                        .HasColumnType("longtext")
+                        .HasColumnName("detections_json");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("error_message");
+
+                    b.Property<string>("ItemName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("item_name");
+
+                    b.Property<string>("ModelName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasDefaultValue("")
+                        .HasColumnName("model_name");
+
+                    b.Property<string>("ModelVersion")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasDefaultValue("")
+                        .HasColumnName("model_version");
+
+                    b.Property<bool>("PassesCheck")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false)
+                        .HasColumnName("passes_check");
+
+                    b.Property<int>("PhotoId")
+                        .HasColumnType("int")
+                        .HasColumnName("photo_id");
+
+                    b.Property<int>("RecordId")
+                        .HasColumnType("int")
+                        .HasColumnName("record_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("completed")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PhotoId")
+                        .HasDatabaseName("idx_analysis_photo");
+
+                    b.HasIndex("RecordId")
+                        .HasDatabaseName("idx_analysis_record");
+
+                    b.HasIndex("RecordId", "ItemName")
+                        .HasDatabaseName("idx_analysis_record_item");
+
+                    b.ToTable("image_analysis_results", (string)null);
+                });
+
             modelBuilder.Entity("webapi.Models.InspectionPhoto", b =>
                 {
                     b.Property<int>("Id")
@@ -125,8 +218,10 @@ namespace webapi.Migrations
                         .HasColumnName("id");
 
                     b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("datetime(6)")
-                        .HasColumnName("created_at");
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<int>("PhotoOrder")
                         .ValueGeneratedOnAdd()
@@ -321,6 +416,10 @@ namespace webapi.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("device_model");
 
+                    b.Property<string>("ExpectedDetections")
+                        .HasColumnType("longtext")
+                        .HasColumnName("expected_detections");
+
                     b.Property<string>("Frequency")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -434,6 +533,655 @@ namespace webapi.Migrations
                     b.ToTable("qualified_inspectors", (string)null);
                 });
 
+            modelBuilder.Entity("webapi.Models.QualityAnomaly", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("BatchId")
+                        .HasColumnType("int")
+                        .HasColumnName("batch_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DefectDescription")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)")
+                        .HasColumnName("defect_description");
+
+                    b.Property<string>("DefectPhotosJson")
+                        .HasMaxLength(65535)
+                        .HasColumnType("longtext")
+                        .HasColumnName("defect_photos_json");
+
+                    b.Property<string>("DisposalSuggestion")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("disposal_suggestion");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("一般")
+                        .HasColumnName("severity");
+
+                    b.Property<DateTime?>("SeverityDeadline")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("severity_deadline");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("待处理")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("int")
+                        .HasColumnName("task_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BatchId")
+                        .HasDatabaseName("idx_quality_anomalies_batch");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("idx_quality_anomalies_status");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("quality_anomalies");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityBatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BatchCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("batch_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("product_code");
+
+                    b.Property<string>("ProductionLine")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("production_line");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("待检")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BatchCode")
+                        .IsUnique()
+                        .HasDatabaseName("uq_quality_batches_code");
+
+                    b.HasIndex("ProductCode")
+                        .HasDatabaseName("idx_quality_batches_product");
+
+                    b.ToTable("quality_batches");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityCheckItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CheckType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("判定")
+                        .HasColumnName("check_type");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ExpectedDetections")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("expected_detections");
+
+                    b.Property<string>("ItemCategory")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("item_category");
+
+                    b.Property<string>("ItemName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("item_name");
+
+                    b.Property<decimal?>("NormalMax")
+                        .HasColumnType("decimal(65,30)")
+                        .HasColumnName("normal_max");
+
+                    b.Property<decimal?>("NormalMin")
+                        .HasColumnType("decimal(65,30)")
+                        .HasColumnName("normal_min");
+
+                    b.Property<bool>("RequirePhoto")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false)
+                        .HasColumnName("require_photo");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int")
+                        .HasColumnName("sort_order");
+
+                    b.Property<int>("StationId")
+                        .HasColumnType("int")
+                        .HasColumnName("station_id");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("unit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StationId")
+                        .HasDatabaseName("idx_quality_checkitems_station");
+
+                    b.ToTable("quality_check_items");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityDisposal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AnomalyId")
+                        .HasColumnType("int")
+                        .HasColumnName("anomaly_id");
+
+                    b.Property<string>("AssignedTo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("assigned_to");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("completed_at");
+
+                    b.Property<string>("CompletedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("completed_by");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DisposalAction")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("disposal_action");
+
+                    b.Property<string>("DisposalResult")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)")
+                        .HasColumnName("disposal_result");
+
+                    b.Property<string>("RootCause")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("root_cause");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnomalyId")
+                        .HasDatabaseName("idx_quality_disposals_anomaly");
+
+                    b.ToTable("quality_disposals");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityEngineeringType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("InspectionFrequency")
+                        .HasColumnType("int")
+                        .HasColumnName("inspection_frequency");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("TypeName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("type_name");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TypeName")
+                        .IsUnique()
+                        .HasDatabaseName("idx_quality_eng_types_name");
+
+                    b.ToTable("quality_engineering_types");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityProcessStation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("EngineeringTypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0)
+                        .HasColumnName("engineering_type_id");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("product_code");
+
+                    b.Property<int?>("QualityProductId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("RequirePhoto")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false)
+                        .HasColumnName("require_photo");
+
+                    b.Property<string>("StationName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("station_name");
+
+                    b.Property<int>("StationOrder")
+                        .HasColumnType("int")
+                        .HasColumnName("station_order");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QualityProductId");
+
+                    b.HasIndex("ProductCode", "StationOrder")
+                        .HasDatabaseName("idx_quality_stations_product_order");
+
+                    b.ToTable("quality_process_stations");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityProduct", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("product_code");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("product_name");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductCode")
+                        .IsUnique()
+                        .HasDatabaseName("uq_quality_products_code");
+
+                    b.ToTable("quality_products");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityReferencePhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("CheckItemId")
+                        .HasColumnType("int")
+                        .HasColumnName("check_item_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<int>("PhotoOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0)
+                        .HasColumnName("photo_order");
+
+                    b.Property<string>("PhotoPath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("photo_path");
+
+                    b.Property<string>("ThumbnailPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("thumbnail_path");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CheckItemId")
+                        .HasDatabaseName("idx_ref_photos_check_item");
+
+                    b.ToTable("quality_reference_photos", (string)null);
+                });
+
+            modelBuilder.Entity("webapi.Models.QualitySamplingRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("product_code");
+
+                    b.Property<int>("SampleCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1)
+                        .HasColumnName("sample_count");
+
+                    b.Property<string>("TriggerType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("按产量")
+                        .HasColumnName("trigger_type");
+
+                    b.Property<int>("TriggerValue")
+                        .HasColumnType("int")
+                        .HasColumnName("trigger_value");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductCode")
+                        .HasDatabaseName("idx_quality_samplingrules_product");
+
+                    b.ToTable("quality_sampling_rules");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityStationInspector", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EmployeeId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("employee_id");
+
+                    b.Property<int>("StationId")
+                        .HasColumnType("int")
+                        .HasColumnName("station_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId")
+                        .HasDatabaseName("idx_quality_station_inspectors_employee");
+
+                    b.HasIndex("StationId")
+                        .HasDatabaseName("idx_quality_station_inspectors_station");
+
+                    b.ToTable("quality_station_inspectors");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityTask", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AssignedTo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("assigned_to");
+
+                    b.Property<int>("BatchId")
+                        .HasColumnType("int")
+                        .HasColumnName("batch_id");
+
+                    b.Property<DateTime?>("CompleteTime")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("complete_time");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("SamplingIndex")
+                        .HasColumnType("int")
+                        .HasColumnName("sampling_index");
+
+                    b.Property<DateTime?>("StartTime")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("start_time");
+
+                    b.Property<int>("StationId")
+                        .HasColumnType("int")
+                        .HasColumnName("station_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("待执行")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TaskType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("常规")
+                        .HasColumnName("task_type");
+
+                    b.Property<DateTime?>("TriggerTime")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("trigger_time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedTo")
+                        .HasDatabaseName("idx_quality_tasks_assigned");
+
+                    b.HasIndex("BatchId")
+                        .HasDatabaseName("idx_quality_tasks_batch");
+
+                    b.HasIndex("StationId");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("idx_quality_tasks_status");
+
+                    b.ToTable("quality_tasks");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityTaskPhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("PhotoPath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("photo_path");
+
+                    b.Property<int>("ResultId")
+                        .HasColumnType("int")
+                        .HasColumnName("result_id");
+
+                    b.Property<string>("ThumbnailPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("thumbnail_path");
+
+                    b.Property<string>("UploadedBy")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasDefaultValue("")
+                        .HasColumnName("uploaded_by");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResultId")
+                        .HasDatabaseName("idx_quality_taskphotos_result");
+
+                    b.ToTable("quality_task_photos");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityTaskResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("CheckItemId")
+                        .HasColumnType("int")
+                        .HasColumnName("check_item_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DefectType")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("defect_type");
+
+                    b.Property<bool>("IsNormal")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_normal");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)")
+                        .HasColumnName("remark");
+
+                    b.Property<string>("ResultValue")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("result_value");
+
+                    b.Property<int>("SampleIndex")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1)
+                        .HasColumnName("sample_index");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("int")
+                        .HasColumnName("task_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaskId")
+                        .HasDatabaseName("idx_quality_taskresults_task");
+
+                    b.ToTable("quality_task_results");
+                });
+
             modelBuilder.Entity("webapi.Models.InspectionPositionPhoto", b =>
                 {
                     b.HasOne("webapi.Models.InspectionTemplate", null)
@@ -454,9 +1202,134 @@ namespace webapi.Migrations
                     b.Navigation("InspectionRecord");
                 });
 
+            modelBuilder.Entity("webapi.Models.QualityAnomaly", b =>
+                {
+                    b.HasOne("webapi.Models.QualityBatch", null)
+                        .WithMany()
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.ClientCascade)
+                        .IsRequired();
+
+                    b.HasOne("webapi.Models.QualityTask", null)
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityCheckItem", b =>
+                {
+                    b.HasOne("webapi.Models.QualityProcessStation", null)
+                        .WithMany("CheckItems")
+                        .HasForeignKey("StationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityDisposal", b =>
+                {
+                    b.HasOne("webapi.Models.QualityAnomaly", null)
+                        .WithMany("Disposals")
+                        .HasForeignKey("AnomalyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityProcessStation", b =>
+                {
+                    b.HasOne("webapi.Models.QualityProduct", null)
+                        .WithMany("Stations")
+                        .HasForeignKey("QualityProductId");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityReferencePhoto", b =>
+                {
+                    b.HasOne("webapi.Models.QualityCheckItem", null)
+                        .WithMany("ReferencePhotos")
+                        .HasForeignKey("CheckItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityStationInspector", b =>
+                {
+                    b.HasOne("webapi.Models.QualityProcessStation", null)
+                        .WithMany()
+                        .HasForeignKey("StationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityTask", b =>
+                {
+                    b.HasOne("webapi.Models.QualityBatch", "Batch")
+                        .WithMany()
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("webapi.Models.QualityProcessStation", "Station")
+                        .WithMany()
+                        .HasForeignKey("StationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Batch");
+
+                    b.Navigation("Station");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityTaskPhoto", b =>
+                {
+                    b.HasOne("webapi.Models.QualityTaskResult", null)
+                        .WithMany("Photos")
+                        .HasForeignKey("ResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityTaskResult", b =>
+                {
+                    b.HasOne("webapi.Models.QualityTask", null)
+                        .WithMany("Results")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("webapi.Models.InspectionTemplate", b =>
                 {
                     b.Navigation("PositionPhotos");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityAnomaly", b =>
+                {
+                    b.Navigation("Disposals");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityCheckItem", b =>
+                {
+                    b.Navigation("ReferencePhotos");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityProcessStation", b =>
+                {
+                    b.Navigation("CheckItems");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityProduct", b =>
+                {
+                    b.Navigation("Stations");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityTask", b =>
+                {
+                    b.Navigation("Results");
+                });
+
+            modelBuilder.Entity("webapi.Models.QualityTaskResult", b =>
+                {
+                    b.Navigation("Photos");
                 });
 #pragma warning restore 612, 618
         }
