@@ -387,7 +387,10 @@ namespace webapi.Controllers
             var query = _context.QualityCheckItems.AsNoTracking();
             if (stationId.HasValue)
                 query = query.Where(i => i.StationId == stationId.Value);
-            var items = await query.OrderBy(i => i.StationId).ThenBy(i => i.SortOrder).ToListAsync();
+            var items = await query
+                .Include(ci => ci.ReferencePhotos)
+                .OrderBy(i => i.StationId).ThenBy(i => i.SortOrder)
+                .ToListAsync();
             return Ok(items);
         }
 
@@ -404,7 +407,8 @@ namespace webapi.Controllers
                 NormalMin = request.NormalMin,
                 NormalMax = request.NormalMax,
                 RequirePhoto = request.RequirePhoto,
-                SortOrder = request.SortOrder
+                SortOrder = request.SortOrder,
+                ExpectedDetections = request.ExpectedDetections
             };
             _context.QualityCheckItems.Add(item);
             await _context.SaveChangesAsync();
@@ -445,6 +449,7 @@ namespace webapi.Controllers
             if (request.NormalMax.HasValue) item.NormalMax = request.NormalMax.Value;
             if (request.RequirePhoto.HasValue) item.RequirePhoto = request.RequirePhoto.Value;
             if (request.SortOrder.HasValue) item.SortOrder = request.SortOrder.Value;
+            if (!string.IsNullOrEmpty(request.ExpectedDetections)) item.ExpectedDetections = request.ExpectedDetections;
 
             await _context.SaveChangesAsync();
             return Ok(new { success = true, message = "检查项更新成功" });
@@ -1581,6 +1586,7 @@ namespace webapi.Controllers
             public decimal? NormalMax { get; set; }
             public bool RequirePhoto { get; set; }
             public int SortOrder { get; set; }
+            public string? ExpectedDetections { get; set; }
         }
         public class BatchCreateCheckItemsRequest
         {
@@ -1597,6 +1603,7 @@ namespace webapi.Controllers
             public decimal? NormalMax { get; set; }
             public bool? RequirePhoto { get; set; }
             public int? SortOrder { get; set; }
+            public string? ExpectedDetections { get; set; }
         }
         public class CreateSamplingRuleRequest { public string ProductCode { get; set; } = ""; public string? TriggerType { get; set; } public int TriggerValue { get; set; } public int SampleCount { get; set; } = 1; }
         public class UpdateSamplingRuleRequest { public string? ProductCode { get; set; } public string? TriggerType { get; set; } public int? TriggerValue { get; set; } public int? SampleCount { get; set; } }

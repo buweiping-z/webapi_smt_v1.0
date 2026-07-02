@@ -418,13 +418,6 @@ export default {
             if (this.checkItemStationFilter) params.stationId = this.checkItemStationFilter;
             const res = await api.get('/check-items', params);
             this.checkItems = res.items || [];
-            // 加载参考图计数
-            await Promise.all(this.checkItems.map(async (ci) => {
-                try {
-                    const refs = await api.get('/check-items/' + ci.id + '/reference-photos');
-                    ci.referencePhotos = Array.isArray(refs) ? refs : (refs.items || []);
-                } catch (e) { ci.referencePhotos = []; }
-            }));
         },
         editCheckItem(r) { this.checkItemForm = { ...r }; this.showCheckItemDialog = true; },
         async saveCheckItem() {
